@@ -271,6 +271,12 @@ spec:
         - name: EXPERIMENTAL_SETUP_SNAPSHOTTER
           value: {{ $snapshotterSetup | quote }}
         {{- end }}
+        {{- with .Values.snapshotter.erofs }}
+        {{- if hasKey . "defaultSize" }}
+        - name: EROFS_SNAPSHOTTER_DEFAULT_SIZE
+          value: {{ .defaultSize | quote }}
+        {{- end }}
+        {{- end }}
         {{- $forceGuestPullAmd64 := include "kata-deploy.getForceGuestPullForArch" (dict "root" . "arch" "amd64") | trim -}}
         {{- if $forceGuestPullAmd64 }}
         - name: EXPERIMENTAL_FORCE_GUEST_PULL_X86_64

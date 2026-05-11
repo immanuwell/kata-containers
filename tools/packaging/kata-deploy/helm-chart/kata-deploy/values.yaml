@@ -116,6 +116,8 @@ health:
 
 snapshotter:
   setup: ["nydus"]  # ["nydus", "erofs"] or []
+  erofs:
+    defaultSize: "10G"
 
 # Shim configuration
 # By default (disableAll: false), all shims with enabled: ~ (null) are enabled.

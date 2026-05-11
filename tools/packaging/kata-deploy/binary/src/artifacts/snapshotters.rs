@@ -83,10 +83,13 @@ pub async fn configure_erofs_snapshotter(config: &Config, configuration_file: &P
         "false",
     )?;
 
+    // Keep default_size as a TOML string; the literal "0" selects the
+    // runtime-rs no-rwlayer path and must not be parsed as an integer.
+    let erofs_default_size = format!("\"{}\"", config.erofs_snapshotter_default_size);
     toml_utils::set_toml_value(
         configuration_file,
         ".plugins.\"io.containerd.snapshotter.v1.erofs\".default_size",
-        "\"10G\"",
+        &erofs_default_size,
     )?;
     toml_utils::set_toml_value(
         configuration_file,

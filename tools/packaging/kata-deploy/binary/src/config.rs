@@ -22,6 +22,9 @@ pub const K3S_RKE2_CONTAINERD_V2_TMPL: &str = "/etc/containerd/config.toml.tmpl"
 /// snapshotter field, and the base name for the data directory and socket path on the host.
 pub const NYDUS_FOR_KATA_TEE: &str = "nydus-for-kata-tee";
 
+/// Default EROFS snapshotter default_size value.
+pub const DEFAULT_EROFS_SNAPSHOTTER_DEFAULT_SIZE: &str = "10G";
+
 /// Resolves whether to use the containerd 2.x split-CRI layout (true) or the v1 CRI gRPC layout (false) for K3s/RKE2.
 /// 1. Tries config.toml: if it has `version = 2` use legacy CRI table; if `version >= 3` (including 4+) use split CRI.
 /// 2. Else falls back to the node's containerRuntimeVersion (e.g. "containerd://2.1.5-k3s1").
@@ -150,6 +153,7 @@ pub struct Config {
     pub multi_install_suffix: Option<String>,
     pub helm_post_delete_hook: bool,
     pub experimental_setup_snapshotter: Option<Vec<String>>,
+    pub erofs_snapshotter_default_size: String,
     pub experimental_force_guest_pull_for_arch: Vec<String>,
     pub dest_dir: String,
     pub host_install_dir: String,
@@ -274,6 +278,12 @@ impl Config {
             .filter(|s| !s.is_empty())
             .map(|s| s.split(',').map(|s| s.trim().to_string()).collect());
 
+        let erofs_snapshotter_default_size = env::var("EROFS_SNAPSHOTTER_DEFAULT_SIZE")
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| DEFAULT_EROFS_SNAPSHOTTER_DEFAULT_SIZE.to_string());
+
         // Only use arch-specific variable for experimental force guest pull
         let experimental_force_guest_pull_for_arch =
             get_arch_var("EXPERIMENTAL_FORCE_GUEST_PULL", "", &arch)
@@ -305,6 +315,7 @@ impl Config {
             multi_install_suffix,
             helm_post_delete_hook,
             experimental_setup_snapshotter,
+            erofs_snapshotter_default_size,
             experimental_force_guest_pull_for_arch,
             dest_dir,
             host_install_dir,
@@ -516,6 +527,10 @@ impl Config {
         info!(
             "* EXPERIMENTAL_SETUP_SNAPSHOTTER: {:?}",
             self.experimental_setup_snapshotter
+        );
+        info!(
+            "* EROFS_SNAPSHOTTER_DEFAULT_SIZE: {}",
+            self.erofs_snapshotter_default_size
         );
         info!(
             "* EXPERIMENTAL_FORCE_GUEST_PULL: {}",
@@ -817,6 +832,7 @@ mod tests {
             "EXPERIMENTAL_FORCE_GUEST_PULL_AARCH64",
             "EXPERIMENTAL_FORCE_GUEST_PULL_S390X",
             "EXPERIMENTAL_FORCE_GUEST_PULL_PPC64LE",
+            "EROFS_SNAPSHOTTER_DEFAULT_SIZE",
             "CONTAINERD_CONFIG_FILE_NAME",
         ];
         for var in &vars {
@@ -1233,6 +1249,32 @@ mod tests {
             config.containerd_conf_file_backup,
             "/etc/containerd/config.toml.bak"
         );
+
+        cleanup_env_vars();
+    }
+
+    #[serial]
+    #[test]
+    fn test_erofs_snapshotter_default_size_default() {
+        setup_minimal_env();
+
+        let config = Config::from_env().unwrap();
+        assert_eq!(
+            config.erofs_snapshotter_default_size,
+            DEFAULT_EROFS_SNAPSHOTTER_DEFAULT_SIZE
+        );
+
+        cleanup_env_vars();
+    }
+
+    #[serial]
+    #[test]
+    fn test_erofs_snapshotter_default_size_override() {
+        setup_minimal_env();
+        std::env::set_var("EROFS_SNAPSHOTTER_DEFAULT_SIZE", "0");
+
+        let config = Config::from_env().unwrap();
+        assert_eq!(config.erofs_snapshotter_default_size, "0");
 
         cleanup_env_vars();
     }
