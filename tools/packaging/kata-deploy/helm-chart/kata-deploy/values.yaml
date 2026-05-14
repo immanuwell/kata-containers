@@ -115,7 +115,7 @@ health:
     timeoutSeconds: 3
 
 snapshotter:
-  setup: ["nydus"]  # ["nydus", "erofs"] or []
+  setup: ["nydus", "erofs"]  # include erofs for runtime-rs; nydus for CoCo shims
 
 # Shim configuration
 # By default (disableAll: false), all shims with enabled: ~ (null) are enabled.
@@ -223,7 +223,7 @@ shims:
       - arm64
     allowedHypervisorAnnotations: []
     containerd:
-      snapshotter: ""
+      snapshotter: "erofs"
     runtimeClass:
       # This label is automatically added by gpu-operator. Override it
       # if you want to use a different label.

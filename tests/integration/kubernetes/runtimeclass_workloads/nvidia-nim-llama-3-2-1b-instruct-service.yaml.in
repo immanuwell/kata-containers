@@ -16,13 +16,15 @@ spec:
       - ngc-secret-llama-3-2-1b
   authSecret: ngc-api-key-llama-3-2-1b
   storage:
-    hostPath: "${LOCAL_NIM_CACHE_LLAMA_3_2_1B}"
+    emptyDir:
+      medium: Memory
+      sizeLimit: 20Gi
   replicas: 1
   resources:
     limits:
       nvidia.com/pgpu: "1"
       cpu: "8"
-      memory: "16Gi"
+      memory: "40Gi"
   expose:
     service:
       type: ClusterIP
