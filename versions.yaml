@@ -314,7 +314,8 @@ externals:
     # version older than them.
     version: "v1.7.25"
     lts: "v1.7"
-    active: "v2.3"
+    active: "v2.2"
+    sandbox_api: "v2.3"
 
   critools:
     description: "CLI tool for Container Runtime Interface (CRI)"
@@ -468,12 +469,12 @@ languages:
     description: "Google's 'go' language"
     notes: "'version' is the default minimum version used by this project."
     # When updating this, also update in go.mod files.
-    version: "1.26.2"
+    version: "1.25.10"
     meta:
       description: |
         'newest-version' is the latest version known to work when
         building Kata
-      newest-version: "1.26.2"
+      newest-version: "1.25.10"
 
   rust:
     description: "Rust language"
